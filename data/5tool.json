@@ -3,7 +3,7 @@
   "spec_version": "5tool-v1.1-local",
   "data_snapshot": "def2f93c414f52e7",
   "provisional_decisions": "D1,D2,D3,D4,D5,D6,D7,D8,D10",
-  "generated_utc": "2026-12-01T11:19:23+00:00",
+  "generated_utc": "2026-12-01T11:35:10+00:00",
   "metric": "5Tool+ (Z 기반: 100 + 15·Z, scope × role 게임 단위 표준화, 컴포넌트 길이 보정)",
   "season_aggregation": "게임 값의 play_min 가중 평균 (D5)",
   "rank_rule": {
@@ -790,7 +790,7 @@
    "role_rank": 6,
    "rank_tied": true,
    "rank_lo": 4,
-   "rank_hi": 10
+   "rank_hi": 9
   },
   {
    "scope": "lck",
@@ -1709,7 +1709,7 @@
    "ranked": true,
    "role_rank": 2,
    "rank_tied": true,
-   "rank_lo": 2,
+   "rank_lo": 1,
    "rank_hi": 9
   },
   {
@@ -1847,8 +1847,8 @@
    "ranked": true,
    "role_rank": 2,
    "rank_tied": true,
-   "rank_lo": 1,
-   "rank_hi": 7
+   "rank_lo": 2,
+   "rank_hi": 8
   },
   {
    "scope": "lck_s1",
@@ -2008,7 +2008,7 @@
    "ranked": true,
    "role_rank": 5,
    "rank_tied": true,
-   "rank_lo": 4,
+   "rank_lo": 3,
    "rank_hi": 10
   },
   {
@@ -2308,7 +2308,7 @@
    "role_rank": 1,
    "rank_tied": true,
    "rank_lo": 1,
-   "rank_hi": 8
+   "rank_hi": 7
   },
   {
    "scope": "lck_s1",
@@ -2791,7 +2791,7 @@
    "role_rank": 1,
    "rank_tied": true,
    "rank_lo": 1,
-   "rank_hi": 5
+   "rank_hi": 4
   },
   {
    "scope": "lck_s2",
@@ -3113,7 +3113,7 @@
    "role_rank": 1,
    "rank_tied": true,
    "rank_lo": 1,
-   "rank_hi": 4
+   "rank_hi": 5
   },
   {
    "scope": "lck_s2",
@@ -3227,7 +3227,7 @@
    "ranked": true,
    "role_rank": 4,
    "rank_tied": false,
-   "rank_lo": 3,
+   "rank_lo": 2,
    "rank_hi": 9
   },
   {
@@ -3250,7 +3250,7 @@
    "ranked": true,
    "role_rank": 5,
    "rank_tied": true,
-   "rank_lo": 4,
+   "rank_lo": 3,
    "rank_hi": 10
   },
   {
@@ -3273,7 +3273,7 @@
    "ranked": true,
    "role_rank": 5,
    "rank_tied": true,
-   "rank_lo": 4,
+   "rank_lo": 3,
    "rank_hi": 10
   },
   {
@@ -3480,7 +3480,7 @@
    "ranked": true,
    "role_rank": 3,
    "rank_tied": false,
-   "rank_lo": 2,
+   "rank_lo": 3,
    "rank_hi": 9
   },
   {
@@ -3573,7 +3573,7 @@
    "role_rank": 7,
    "rank_tied": true,
    "rank_lo": 6,
-   "rank_hi": 12
+   "rank_hi": 11
   },
   {
    "scope": "lck_s2",
@@ -3665,7 +3665,7 @@
    "role_rank": 1,
    "rank_tied": true,
    "rank_lo": 1,
-   "rank_hi": 5
+   "rank_hi": 4
   },
   {
    "scope": "lck_s2",
@@ -3779,7 +3779,7 @@
    "ranked": true,
    "role_rank": 5,
    "rank_tied": true,
-   "rank_lo": 4,
+   "rank_lo": 5,
    "rank_hi": 9
   },
   {
@@ -3849,7 +3849,7 @@
    "role_rank": 6,
    "rank_tied": true,
    "rank_lo": 5,
-   "rank_hi": 10
+   "rank_hi": 9
   },
   {
    "scope": "lck_s2",
@@ -4423,7 +4423,7 @@
    "ranked": true,
    "role_rank": 10,
    "rank_tied": true,
-   "rank_lo": 8,
+   "rank_lo": 7,
    "rank_hi": 11
   },
   {
@@ -4561,7 +4561,7 @@
    "ranked": true,
    "role_rank": 2,
    "rank_tied": true,
-   "rank_lo": 2,
+   "rank_lo": 1,
    "rank_hi": 8
   },
   {
@@ -4653,7 +4653,7 @@
    "ranked": true,
    "role_rank": 6,
    "rank_tied": false,
-   "rank_lo": 3,
+   "rank_lo": 4,
    "rank_hi": 10
   },
   {
@@ -4699,7 +4699,7 @@
    "ranked": true,
    "role_rank": 9,
    "rank_tied": false,
-   "rank_lo": 7,
+   "rank_lo": 8,
    "rank_hi": 10
   },
   {
@@ -4884,7 +4884,7 @@
    "role_rank": 4,
    "rank_tied": true,
    "rank_lo": 3,
-   "rank_hi": 9
+   "rank_hi": 10
   },
   {
    "scope": "lck_s3",
@@ -4952,7 +4952,7 @@
    "ranked": true,
    "role_rank": 10,
    "rank_tied": false,
-   "rank_lo": 7,
+   "rank_lo": 8,
    "rank_hi": 10
   },
   {
@@ -4976,7 +4976,7 @@
    "role_rank": 1,
    "rank_tied": true,
    "rank_lo": 1,
-   "rank_hi": 5
+   "rank_hi": 6
   },
   {
    "scope": "lck_s3",
@@ -5068,7 +5068,7 @@
    "role_rank": 1,
    "rank_tied": true,
    "rank_lo": 1,
-   "rank_hi": 8
+   "rank_hi": 7
   },
   {
    "scope": "lck_s3",
@@ -5275,7 +5275,7 @@
    "role_rank": 1,
    "rank_tied": true,
    "rank_lo": 1,
-   "rank_hi": 7
+   "rank_hi": 8
   },
   {
    "scope": "lck_s3",
@@ -5551,7 +5551,7 @@
    "role_rank": 1,
    "rank_tied": true,
    "rank_lo": 1,
-   "rank_hi": 13
+   "rank_hi": 12
   },
   {
    "scope": "intl",
@@ -5688,8 +5688,8 @@
    "ranked": true,
    "role_rank": 4,
    "rank_tied": true,
-   "rank_lo": 2,
-   "rank_hi": 14
+   "rank_lo": 3,
+   "rank_hi": 15
   },
   {
    "scope": "intl",
@@ -5758,7 +5758,7 @@
    "role_rank": 10,
    "rank_tied": false,
    "rank_lo": 7,
-   "rank_hi": 15
+   "rank_hi": 16
   },
   {
    "scope": "intl",
@@ -6126,7 +6126,7 @@
    "role_rank": 3,
    "rank_tied": true,
    "rank_lo": 2,
-   "rank_hi": 13
+   "rank_hi": 12
   },
   {
    "scope": "intl",
@@ -6171,7 +6171,7 @@
    "ranked": true,
    "role_rank": 3,
    "rank_tied": true,
-   "rank_lo": 2,
+   "rank_lo": 3,
    "rank_hi": 13
   },
   {
@@ -6332,7 +6332,7 @@
    "ranked": true,
    "role_rank": 11,
    "rank_tied": true,
-   "rank_lo": 10,
+   "rank_lo": 9,
    "rank_hi": 16
   },
   {
@@ -6838,7 +6838,7 @@
    "ranked": true,
    "role_rank": 10,
    "rank_tied": false,
-   "rank_lo": 4,
+   "rank_lo": 3,
    "rank_hi": 16
   },
   {
@@ -6884,7 +6884,7 @@
    "ranked": true,
    "role_rank": 13,
    "rank_tied": true,
-   "rank_lo": 10,
+   "rank_lo": 11,
    "rank_hi": 16
   },
   {
@@ -7184,7 +7184,7 @@
    "role_rank": 2,
    "rank_tied": false,
    "rank_lo": 1,
-   "rank_hi": 13
+   "rank_hi": 12
   },
   {
    "scope": "intl",
@@ -7367,7 +7367,7 @@
    "ranked": true,
    "role_rank": 8,
    "rank_tied": true,
-   "rank_lo": 5,
+   "rank_lo": 4,
    "rank_hi": 16
   },
   {
@@ -7690,7 +7690,7 @@
    "role_rank": 1,
    "rank_tied": true,
    "rank_lo": 1,
-   "rank_hi": 9
+   "rank_hi": 10
   },
   {
    "scope": "intl",
@@ -7759,7 +7759,7 @@
    "role_rank": 1,
    "rank_tied": true,
    "rank_lo": 1,
-   "rank_hi": 15
+   "rank_hi": 16
   },
   {
    "scope": "intl",
@@ -7827,7 +7827,7 @@
    "ranked": true,
    "role_rank": 6,
    "rank_tied": true,
-   "rank_lo": 5,
+   "rank_lo": 4,
    "rank_hi": 14
   },
   {
@@ -8655,7 +8655,7 @@
    "ranked": true,
    "role_rank": 4,
    "rank_tied": false,
-   "rank_lo": 1,
+   "rank_lo": 2,
    "rank_hi": 5
   },
   {
@@ -9736,7 +9736,7 @@
    "ranked": true,
    "role_rank": 4,
    "rank_tied": false,
-   "rank_lo": 2,
+   "rank_lo": 3,
    "rank_hi": 7
   },
   {
@@ -9898,7 +9898,7 @@
    "role_rank": 1,
    "rank_tied": true,
    "rank_lo": 1,
-   "rank_hi": 4
+   "rank_hi": 3
   },
   {
    "scope": "msi",
@@ -9944,7 +9944,7 @@
    "role_rank": 3,
    "rank_tied": true,
    "rank_lo": 2,
-   "rank_hi": 6
+   "rank_hi": 7
   },
   {
    "scope": "msi",
@@ -10978,7 +10978,7 @@
    "ranked": true,
    "role_rank": 7,
    "rank_tied": true,
-   "rank_lo": 4,
+   "rank_lo": 3,
    "rank_hi": 10
   },
   {
@@ -11324,7 +11324,7 @@
    "role_rank": 2,
    "rank_tied": true,
    "rank_lo": 2,
-   "rank_hi": 8
+   "rank_hi": 7
   },
   {
    "scope": "worlds",
@@ -11461,7 +11461,7 @@
    "ranked": true,
    "role_rank": 7,
    "rank_tied": true,
-   "rank_lo": 5,
+   "rank_lo": 6,
    "rank_hi": 10
   },
   {
@@ -11737,7 +11737,7 @@
    "ranked": true,
    "role_rank": 2,
    "rank_tied": true,
-   "rank_lo": 1,
+   "rank_lo": 2,
    "rank_hi": 9
   },
   {
@@ -11921,7 +11921,7 @@
    "ranked": true,
    "role_rank": 8,
    "rank_tied": true,
-   "rank_lo": 4,
+   "rank_lo": 5,
    "rank_hi": 10
   },
   {

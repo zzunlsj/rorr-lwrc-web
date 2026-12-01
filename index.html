@@ -139,7 +139,7 @@ const HELP={
   wexp:"기대 승 = 팀 WAR 합 + 게임 수 × r (r = 대체 선수로만 채운 팀의 게임 승률 0.30).",
   wres:"잔차 = 실제 게임 승 − 기대 승. 골드로 설명되지 않은 승수(운영·클러치·운).",
   wwins:"게임 승 (raw 게임 기준).",
-  // 5Tool+ (구 PCI+, 결정 53). v1.1 재설계 = 결정 55 ~ 58. 정의는 config/pci.yaml, specs/pci_followup_2026-11-24.md
+  // 5Tool+ (구 PCI+, 결정 53). v1.1 재설계 = 결정 55 ~ 58. 정의는 config/5tool.yaml, specs/pci_followup_2026-11-24.md
   prank:"같은 범위·같은 포지션 안에서 5Tool+ 순위 / 순위 대상 선수 수. 이 범위에서 10게임 이상 뛴 선수만 순위에 들어간다.\n순위 = 1 + 나보다 확실히 높은 선수 수. 두 선수 차이가 둘의 오차(±)를 합친 값보다 작으면 위아래를 가리지 않아 '공동'이 된다.",
   pci:"5Tool+ = 100 + 15·Z. 게임마다 다섯 기둥(Laning · Combat · Objective · Vision/Map · Risk)을 포지션 가중으로 합친 값을 같은 범위·같은 포지션 안에서 표준화했다.\n115면 평균보다 1 표준편차 위다 (평균 대비 %가 아니다).\n컴포넌트는 게임 길이 영향을 빼고 비교한다 (같은 길이 게임의 평균 대비).\n시즌 값 = 게임 값의 플레이 분 가중 평균. ± = 표준오차(SE): 치른 게임에 따라 시즌 값이 흔들릴 수 있는 폭.",
   prange:"순위 범위 — 시즌 값의 오차(±)를 반영해 순위가 움직일 수 있는 95% 범위.",
@@ -286,7 +286,7 @@ function detail(r){
 function moved(x,r){return x.main_team===r.team?"":` · 순위표 소속 ${esc(x.main_team)}`}
 function render(){
   document.querySelectorAll("#metric button").forEach(b=>b.classList.toggle("on",b.dataset.m===st.metric));
-  document.getElementById("desc").innerHTML=esc(DESC[st.metric])+(st.metric==="war"?' <a href="war.html" style="color:var(--acc)">계산 방법 보기 →</a>':st.metric==="pci"?' <a href="pci.html" style="color:var(--acc)">계산 방법 보기 →</a>':"");
+  document.getElementById("desc").innerHTML=esc(DESC[st.metric])+(st.metric==="war"?' <a href="war.html" style="color:var(--acc)">계산 방법 보기 →</a>':st.metric==="pci"?' <a href="5tool.html" style="color:var(--acc)">계산 방법 보기 →</a>':"");
   if(st.metric==="pci")st.view="players";   // 5Tool+는 선수 단위만
   document.getElementById("view").style.display=st.metric==="pci"?"none":"";
   document.querySelectorAll("#view button").forEach(b=>b.classList.toggle("on",b.dataset.v===st.view));
@@ -357,8 +357,8 @@ function init(){
   document.getElementById("theme").onclick=()=>{const h=document.documentElement,dark=h.dataset.theme?h.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;h.dataset.theme=dark?"light":"dark"};
   render();
 }
-// pci.json(report.build_site, 결정 52)이 없으면 5Tool+ 탭을 숨긴다
-const pciP=fetch("data/pci.json").then(r=>r.ok?r.json():null).catch(()=>null);
+// 5tool.json(report.build_site, 결정 52 · 59)이 없으면 5Tool+ 탭을 숨긴다
+const pciP=fetch("data/5tool.json").then(r=>r.ok?r.json():null).catch(()=>null);
 Promise.all([...["players","teams","meta","gold","war"].map(n=>fetch(`data/${n}.json`).then(r=>r.json())),pciP]).then(([p,t,m,g,w,c])=>{D={players:p,teams:t,meta:m,gold:g,war:w,pci:c};
   if(c){const lx=new Map(p.players.map(x=>[x.scope+"|"+x.player_id,x])),n={};
     for(const x of c.players)if(x.role_rank!=null){const k=x.scope+"|"+x.role;n[k]=(n[k]||0)+1}
