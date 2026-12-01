@@ -139,11 +139,12 @@ const HELP={
   wexp:"기대 승 = 팀 WAR 합 + 게임 수 × r (r = 대체 선수로만 채운 팀의 게임 승률 0.30).",
   wres:"잔차 = 실제 게임 승 − 기대 승. 골드로 설명되지 않은 승수(운영·클러치·운).",
   wwins:"게임 승 (raw 게임 기준).",
-  // 5Tool+ (구 PCI+, 잠정 버전, 결정 52 · 53). 정의는 specs/pci_step*_report, config/pci.yaml
-  prank:"같은 범위·같은 포지션 안에서 5Tool+ 순위 / 순위 대상 선수 수. 이 범위에서 10게임 이상 뛴 선수만 순위에 들어간다.",
-  pci:"5Tool+ = 100 + 15·Z. 게임마다 다섯 기둥(Laning · Combat · Objective · Vision/Map · Risk)을 포지션 가중으로 합친 값을 같은 범위·같은 포지션 안에서 표준화했다.\n115면 평균보다 1 표준편차 위다 (평균 대비 %가 아니다).\n시즌 값 = 게임 값의 플레이 분 가중 평균.",
+  // 5Tool+ (구 PCI+, 결정 53). v1.1 재설계 = 결정 55 ~ 58. 정의는 config/pci.yaml, specs/pci_followup_2026-11-24.md
+  prank:"같은 범위·같은 포지션 안에서 5Tool+ 순위 / 순위 대상 선수 수. 이 범위에서 10게임 이상 뛴 선수만 순위에 들어간다.\n순위 = 1 + 나보다 확실히 높은 선수 수. 두 선수 차이가 둘의 오차(±)를 합친 값보다 작으면 위아래를 가리지 않아 '공동'이 된다.",
+  pci:"5Tool+ = 100 + 15·Z. 게임마다 다섯 기둥(Laning · Combat · Objective · Vision/Map · Risk)을 포지션 가중으로 합친 값을 같은 범위·같은 포지션 안에서 표준화했다.\n115면 평균보다 1 표준편차 위다 (평균 대비 %가 아니다).\n컴포넌트는 게임 길이 영향을 빼고 비교한다 (같은 길이 게임의 평균 대비).\n시즌 값 = 게임 값의 플레이 분 가중 평균. ± = 표준오차(SE): 치른 게임에 따라 시즌 값이 흔들릴 수 있는 폭.",
+  prange:"순위 범위 — 시즌 값의 오차(±)를 반영해 순위가 움직일 수 있는 95% 범위.",
   plane:"Laning+ — 15분 골드 차 · CS 차, 평균 레벨 차, 포탑 방패, 초반 솔로킬, 초반 데스.",
-  pcomb:"Combat+ — 분당 딜, 팀 내 딜 비중, 골드당 딜, 킬 관여, 킬 비중, CC, 유틸, 받은 피해.",
+  pcomb:"Combat+ — 분당 딜, 팀 내 딜 비중, 킬 관여, 킬 비중, CC, 유틸, 받은 피해.",
   pobj:"Objective+ — 에픽 오브젝트 참여, 오브젝트 교전 킬 관여, 오브젝트 주변 시야, 막타 · 스틸, 오브젝트 딜, 포탑 딜 · 관여.",
   pvis:"Vision/Map+ — 분당 시야 점수 · 와드 제거, 제어 와드, 오브젝트 전 시야, 로밍 성과, 맵 압박(존 체류).",
   prisk:"Risk+ — 데스 비용의 반대 부호 (데스 수 · 셧다운 · 오브젝트 직전 데스 등). 높을수록 데스로 잃은 것이 적다.",
@@ -216,12 +217,12 @@ const COLS={
     {k:"residual",h:"잔차",t:HELP.wres,f:r=>plus(r.residual,1)},
   ],
   pci_players:[
-    {k:"role_rank",h:"#",t:HELP.prank,f:r=>r.role_rank==null?"—":`${r.role_rank}<span class="tag">/${r.role_n}</span>`},
+    {k:"role_rank",h:"#",t:HELP.prank,f:r=>r.role_rank==null?"—":`${r.rank_tied?'<span class="tag">공동</span> ':""}${r.role_rank}<span class="tag">/${r.role_n}</span>`},
     {k:"name",h:"선수",l:1,f:r=>`<b>${esc(r.name)}</b>`},
     {k:"team",h:"팀",l:1,t:HELP.team,f:r=>`${esc(r.team)} <span class="tag">${esc(r.lg)}</span>`},
     {k:"role",h:"포지션",l:1,t:HELP.role},
     {k:"g",h:"게임",t:HELP.g},
-    {k:"pci_plus",h:"5Tool+",c:"ix",t:HELP.pci,f:r=>IX1(r.pci_plus)},
+    {k:"pci_plus",h:"5Tool+",c:"ix",t:HELP.pci,f:r=>`${IX1(r.pci_plus)}<span class="tag">±${fmt(r.se,1)}</span>`},
     {k:"plus_Laning",h:"Laning+",t:HELP.plane,f:r=>IX1(r.plus_Laning)},
     {k:"plus_Combat",h:"Combat+",t:HELP.pcomb,f:r=>IX1(r.plus_Combat)},
     {k:"plus_Objective",h:"Objective+",t:HELP.pobj,f:r=>IX1(r.plus_Objective)},
@@ -259,9 +260,10 @@ function rows(){
   return r.sort((a,b)=>{const x=a[k],y=b[k];if(x==null)return 1;if(y==null)return -1;return(typeof x==="string"?x.localeCompare(y):x-y)*dir});
 }
 function detail(r){
-  if(st.metric==="pci")return `<div class="dl"><div><span>5Tool+${q(HELP.pci)}</span>${fmt(r.pci_plus,1)}</div><div><span>플레이 분${q(HELP.min)}</span>${fmt(r.minutes,1)}</div>
+  if(st.metric==="pci")return `<div class="dl"><div><span>5Tool+${q(HELP.pci)}</span>${fmt(r.pci_plus,1)} ± ${fmt(r.se,1)}</div><div><span>플레이 분${q(HELP.min)}</span>${fmt(r.minutes,1)}</div>
+    <div><span>순위 범위${q(HELP.prange)}</span>${r.rank_lo==null?"—":`${r.rank_lo} ~ ${r.rank_hi}위`}</div>
     <div><span>신뢰도${q(HELP.prel)}</span>${esc(r.reliability)} (${r.g}게임)</div><div><span>LwRC+${q(HELP.plx)}</span>${r.lwrc_ix==null?"—":`${fmt(r.lwrc_ix)}${r.lwrc_rank==null?"":` (${r.lwrc_rank}위)`}`}</div>
-    <div><span>5Tool+ 순위 vs LwRC+ 순위</span>${r.role_rank==null||r.lwrc_rank==null?"—":`${r.role_rank}위 / ${r.lwrc_rank}위`}</div></div>`;
+    <div><span>5Tool+ 순위 vs LwRC+ 순위</span>${r.role_rank==null||r.lwrc_rank==null?"—":`${r.rank_tied?"공동 ":""}${r.role_rank}위 / ${r.lwrc_rank}위`}</div></div>`;
   if(st.metric==="war"){
     if(st.view==="players")return `<div class="dl"><div><span>WAR${q(HELP.war)}</span>${plus(r.war,2)}</div><div><span>90% 구간${q(HELP.wci)}</span>${fmt(r.war_lo,2)} ~ ${fmt(r.war_hi,2)}</div>
       <div><span>GAA${q(HELP.gaa)}</span>${plus(r.gaa)}</div><div><span>REP${q(HELP.rep)}</span>${fmt(r.rep)}</div>
@@ -293,7 +295,7 @@ function render(){
   document.getElementById("scope").innerHTML=L.scopes.map(([s,n])=>`<button data-s="${s}" class="${s===st.scope?"on":""}">${esc(n)}</button>`).join("");
   const ref=document.getElementById("ref");ref.hidden=!L.reference_note;
   ref.innerHTML=L.reference_note?`<b>참고용</b> — ${esc(L.reference_note)}`:"";
-  if(st.metric==="pci"){ref.hidden=false;ref.innerHTML=`<b>잠정 버전</b> — 5Tool+ ${esc(D.pci.meta.spec_version)}. 긴 게임에서 높게 나오는 경향(특히 ADC), 골드당 딜과 분당 딜의 중복, 신뢰도가 낮은 일부 컴포넌트를 재설계한 뒤 다시 산출할 예정이다. 값과 순위는 바뀔 수 있다. LCK · 국제대회만 산출.`}
+  if(st.metric==="pci"){ref.hidden=false;ref.innerHTML=`<b>재설계 버전</b> — 5Tool+ ${esc(D.pci.meta.spec_version)}. 게임 길이 보정, 골드당 딜 제외, 오차(±)를 반영한 공동 순위를 적용했다. 일부 세부 설정은 잠정값이라 바뀔 수 있다. LCK · 국제대회만 산출.`}
   renderMeta(L);
   document.getElementById("role").style.display=st.view==="players"?"":"none";
   const cols=COLS[key()],[sk,sd]=st.sort[key()];
@@ -315,7 +317,7 @@ function renderMeta(L){
   const G=L.war.scopes[st.scope];   // scope별 GPW (결정 44)
   const m=D.meta,g=L.games_by_tournament;
   document.getElementById("meta").innerHTML=`${esc(L.name)} 데이터: ${Object.entries(g).map(([t,n])=>`${esc(t)} ${n}`).join(" · ")} (총 ${Object.values(g).reduce((a,b)=>a+b,0)}게임)
-    · ${st.metric==="pci"?`5Tool+ ${esc(D.pci.meta.spec_version)} · 시즌 = 게임 값의 플레이 분 가중 평균 (D5 잠정) · 순위 ${D.pci.meta.min_games_rank}게임 이상 · 생성 ${esc(D.pci.meta.generated_utc.slice(0,10))}`:st.metric==="war"?`WAR ${esc(L.war.version)} · GPW ${fmt(G.gpw)}골드/승 (90% ${fmt(G.gpw_lo)}~${fmt(G.gpw_hi)}, ${esc(POOL[G.gpw_pool]??"리그 전체")} ${G.gpw_games}게임 기준) · r ${L.war.r} · 생성 ${esc(L.war.generated_at.slice(0,10))}`
+    · ${st.metric==="pci"?`5Tool+ ${esc(D.pci.meta.spec_version)} · 시즌 = 게임 값의 플레이 분 가중 평균 · 순위 ${D.pci.meta.min_games_rank}게임 이상, 오차 반영 공동 순위 · 생성 ${esc(D.pci.meta.generated_utc.slice(0,10))}`:st.metric==="war"?`WAR ${esc(L.war.version)} · GPW ${fmt(G.gpw)}골드/승 (90% ${fmt(G.gpw_lo)}~${fmt(G.gpw_hi)}, ${esc(POOL[G.gpw_pool]??"리그 전체")} ${G.gpw_games}게임 기준) · r ${L.war.r} · 생성 ${esc(L.war.generated_at.slice(0,10))}`
       :`가중 ${esc(L.allocation_method)} · ${esc(L.version)} · 생성 ${esc(L.generated_at.slice(0,10))}`}
     <ul>${m.notes.map(n=>`<li>${esc(n)}</li>`).join("")}${L.incomplete_matches.length?`<li>raw에 일부 게임만 있어 경기 전적·최근 5경기에서 뺀 경기: ${L.incomplete_matches.map(esc).join(", ")}</li>`:""}
     <li>순위(#)는 이 범위에서 ${m.min_games_for_ranking}게임 이상 뛴 선수 전원. 행을 누르면 C·D·Risk 성분을 볼 수 있다.</li><li>실제 골드 탭은 게임 내 totalGold 관측값만으로 계산했다 (G 모델·배분 없음). LwRC+와 같은 게임·범위·포지션 기준이라 나란히 비교할 수 있다.</li>
