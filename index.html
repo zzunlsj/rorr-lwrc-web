@@ -295,7 +295,7 @@ function render(){
   document.getElementById("scope").innerHTML=L.scopes.map(([s,n])=>`<button data-s="${s}" class="${s===st.scope?"on":""}">${esc(n)}</button>`).join("");
   const ref=document.getElementById("ref");ref.hidden=!L.reference_note;
   ref.innerHTML=L.reference_note?`<b>참고용</b> — ${esc(L.reference_note)}`:"";
-  if(st.metric==="pci"){ref.hidden=false;ref.innerHTML=`<b>재설계 버전</b> — 5Tool+ ${esc(D.pci.meta.spec_version)}. 게임 길이 보정, 골드당 딜 제외, 오차(±)를 반영한 공동 순위를 적용했다. 일부 세부 설정은 잠정값이라 바뀔 수 있다. LCK · 국제대회만 산출.`}
+  if(st.metric==="pci"){ref.hidden=false;ref.innerHTML=`<b>재설계 버전</b> — 5Tool+ ${esc(D.pci.meta.spec_version)}. 게임 길이 보정, 골드당 딜 제외, 오차(±)를 반영한 공동 순위를 적용했다. 일부 세부 설정은 잠정값이라 바뀔 수 있다. 표본이 작은 리그(VCS · PCS)는 값이 크게 흔들릴 수 있다.`}
   renderMeta(L);
   document.getElementById("role").style.display=st.view==="players"?"":"none";
   const cols=COLS[key()],[sk,sd]=st.sort[key()];
