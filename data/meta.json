@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-01",
+ "updated": "2026-12-03",
  "min_games_for_ranking": 1,
  "leagues": [
   {
@@ -29,7 +29,7 @@
    "reference_note": null,
    "war": {
     "version": "war-w1-2026-11-21",
-    "generated_at": "2026-11-25T02:00:19+00:00",
+    "generated_at": "2026-12-03T00:49:08+00:00",
     "gpw": 40985.6,
     "gpw_lo": 35553.3,
     "gpw_hi": 47397.4,
@@ -104,7 +104,7 @@
    "reference_note": null,
    "war": {
     "version": "war-w1-2026-11-21",
-    "generated_at": "2026-11-23T05:55:25+00:00",
+    "generated_at": "2026-12-03T00:49:45+00:00",
     "gpw": 34528.0,
     "gpw_lo": 29124.2,
     "gpw_hi": 40823.2,
@@ -177,7 +177,7 @@
    "reference_note": null,
    "war": {
     "version": "war-w1-2026-11-21",
-    "generated_at": "2026-11-23T05:55:33+00:00",
+    "generated_at": "2026-12-03T00:49:53+00:00",
     "gpw": 30044.7,
     "gpw_lo": 24692.9,
     "gpw_hi": 36561.7,
@@ -252,7 +252,7 @@
    "reference_note": null,
    "war": {
     "version": "war-w1-2026-11-21",
-    "generated_at": "2026-11-23T05:55:42+00:00",
+    "generated_at": "2026-12-03T00:50:02+00:00",
     "gpw": 29882.0,
     "gpw_lo": 22264.6,
     "gpw_hi": 38273.2,
@@ -331,7 +331,7 @@
    "reference_note": null,
    "war": {
     "version": "war-w1-2026-11-21",
-    "generated_at": "2026-11-23T05:55:50+00:00",
+    "generated_at": "2026-12-03T00:50:10+00:00",
     "gpw": 28858.6,
     "gpw_lo": 23552.5,
     "gpw_hi": 35548.4,
@@ -402,7 +402,7 @@
    "reference_note": "표본이 156게임으로 작아 기대 골드 모델 검증(생존 인원 계수 부호)을 통과하지 못했다. 값이 크게 흔들릴 수 있다.",
    "war": {
     "version": "war-w1-2026-11-21",
-    "generated_at": "2026-11-23T05:55:57+00:00",
+    "generated_at": "2026-12-03T00:50:17+00:00",
     "gpw": 28827.3,
     "gpw_lo": 18096.7,
     "gpw_hi": 40489.3,
@@ -469,7 +469,7 @@
    "reference_note": "표본이 84게임으로 작아 기대 골드 모델 검증(생존 인원 계수 부호)을 통과하지 못했다. 값이 크게 흔들릴 수 있다.",
    "war": {
     "version": "war-w1-2026-11-21",
-    "generated_at": "2026-11-23T05:56:03+00:00",
+    "generated_at": "2026-12-03T00:50:23+00:00",
     "gpw": 21318.4,
     "gpw_lo": 16543.3,
     "gpw_hi": 32284.9,
@@ -535,7 +535,7 @@
    "reference_note": null,
    "war": {
     "version": "war-w1-2026-11-21",
-    "generated_at": "2026-11-25T02:02:22+00:00",
+    "generated_at": "2026-12-03T00:49:37+00:00",
     "gpw": 34803.9,
     "gpw_lo": 32292.2,
     "gpw_hi": 37230.9,
