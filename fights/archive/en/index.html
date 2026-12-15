@@ -1,0 +1,328 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title></title>
+<meta name="robots" content="noindex">
+<style>
+/* rorr.club 토큰 (web-mono design-system: 콘텐츠 폭 1080px · 본문 14px · 라벨 13px · Pretendard) */
+:root {
+  --bg: #191f28; --card: #1d2333; --card2: #232a3d; --line: #313644; --text: #f0f2f5; --muted: #9aa1b5; --dim: #6b7286;
+  --primary: #6f4cff; --highlight: #9ca3f1; --blue: #4c9dff; --red: #ff5d62; --gold: #e8b64c; --green: #11c72d;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.55 "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", system-ui, sans-serif; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+a { color: var(--highlight); text-decoration: none; }
+button { font: inherit; color: inherit; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 60px; }
+.topbar { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); }
+.topbar .langs a { margin-left: 10px; color: var(--muted); } .topbar .langs a.on { color: var(--text); font-weight: 700; }
+h1 { font-size: 28px; line-height: 1.25; margin: 18px 0 4px; letter-spacing: -.01em; }
+.sub { color: var(--muted); font-size: 13px; }
+.search { display: flex; gap: 8px; margin: 18px 0 14px; }
+.search input { flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 11px 14px; color: var(--text); font-size: 15px; outline: none; }
+.search input:focus { border-color: var(--primary); }
+.search select { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; color: var(--text); font-size: 13px; }
+.layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 860px) { .layout { grid-template-columns: 1fr; } #filters { display: none; } #filters.open { display: block; } #ftoggle { display: inline-flex !important; } }
+/* 조건 */
+#filters { position: sticky; top: 12px; }
+.fgroup { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.fgroup:first-child { padding-top: 0; }
+.fgroup h3 { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: .04em; margin: 0; text-transform: uppercase; cursor: pointer; display: flex; justify-content: space-between; user-select: none; }
+.fgroup h3 .sel { color: var(--highlight); text-transform: none; letter-spacing: 0; }
+.fgroup h3::after { content: "−"; color: var(--dim); } .fgroup.closed h3::after { content: "+"; }
+.fgroup .chips { margin-top: 8px; } .fgroup.closed .chips { display: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 3px 10px; font-size: 13px; color: var(--text); cursor: pointer; display: inline-flex; gap: 5px; align-items: baseline; }
+.chip .n { color: var(--dim); font-size: 11px; }
+.chip.on { background: var(--primary); border-color: var(--primary); }
+.chip.on .n { color: #d9d0ff; }
+.chip.zero { opacity: .35; }
+.fhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.fhead b { font-size: 13px; }
+.linkbtn { background: none; border: 0; color: var(--highlight); cursor: pointer; font-size: 13px; padding: 0; }
+#ftoggle { display: none; border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 0 12px; cursor: pointer; font-size: 13px; align-items: center; }
+/* 결과 */
+.rhead { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.rhead .count { font-size: 16px; font-weight: 700; }
+.active { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.active .chip { border-color: var(--primary); color: var(--highlight); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; overflow: hidden; }
+.card > .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 12px 14px; cursor: pointer; }
+.card > .row:hover { background: var(--card2); }
+.card.open > .row { background: var(--card2); }
+.t1 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.type { font-size: 16px; font-weight: 700; }
+.mu { font-size: 13px; color: var(--muted); }
+.pill { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--card2); color: var(--muted); border: 1px solid var(--line); }
+.pill.hot { background: var(--gold); color: #111; border-color: transparent; }
+.pill.obj { color: var(--highlight); border-color: rgba(156,163,241,.35); }
+.t2 { font-size: 13px; color: var(--muted); margin-top: 3px; }
+.t2 b.b { color: var(--blue); } .t2 b.r { color: var(--red); } .t2 b { font-weight: 700; }
+.t3 { display: flex; align-items: center; gap: 3px; margin-top: 8px; }
+.t3 .v { color: var(--dim); font-size: 11px; margin: 0 6px; }
+.ci { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--line); background: #000; object-fit: cover; }
+.ci.b { border-color: var(--blue); } .ci.r { border-color: var(--red); } .ci.sm { width: 20px; height: 20px; border-width: 1.5px; } .ci.dead { filter: grayscale(1) brightness(.7); }
+.side { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.score { font-size: 20px; font-weight: 700; letter-spacing: .02em; }
+.score .b { color: var(--blue); } .score .r { color: var(--red); } .score .c { color: var(--dim); font-size: 14px; margin: 0 3px; }
+.wpd { font-size: 12px; font-weight: 700; }
+/* 펼침 */
+.more { display: none; border-top: 1px solid var(--line); padding: 12px 14px 14px; }
+.card.open .more { display: block; }
+.sum { font-size: 14px; margin-bottom: 10px; }
+.sec { font-size: 11px; color: var(--muted); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; margin: 12px 0 6px; }
+.krow { display: grid; grid-template-columns: 44px auto auto auto minmax(0, 1fr); gap: 8px; align-items: center; padding: 4px 0; font-size: 13px; }
+.krow .t { color: var(--muted); }
+.krow .arrow { color: var(--dim); }
+.krow .tags { display: flex; gap: 4px; flex-wrap: wrap; }
+.krow .as { display: flex; gap: 2px; }
+.orow { font-size: 13px; padding: 2px 0; }
+.actions { margin-top: 12px; display: flex; gap: 8px; align-items: center; }
+.btn { background: var(--primary); color: #fff; border: 0; border-radius: 999px; padding: 7px 16px; font-weight: 700; font-size: 13px; cursor: pointer; }
+.btn.off { background: var(--card2); color: var(--dim); cursor: default; font-weight: 400; }
+.morebtn { display: block; width: 100%; margin-top: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px; cursor: pointer; color: var(--muted); }
+.empty { color: var(--muted); padding: 40px 0; text-align: center; }
+.foot { margin-top: 28px; font-size: 11px; color: var(--dim); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar"><a id="back"></a><span class="langs" id="langs"></span></div>
+  <h1 id="title"></h1>
+  <div class="sub" id="subtitle"></div>
+  <div class="search">
+    <input id="q" type="search" autocomplete="off">
+    <select id="sort"></select>
+    <button id="ftoggle"></button>
+  </div>
+  <div class="layout">
+    <aside id="filters"></aside>
+    <main>
+      <div class="rhead"><span class="count" id="count"></span><button class="linkbtn" id="reset"></button></div>
+      <div class="active" id="active"></div>
+      <div id="list"><div class="empty" id="loading"></div></div>
+    </main>
+  </div>
+  <div class="foot" id="foot"></div>
+</div>
+<script>
+// 전투 아카이브 — 전투를 유형으로 분류해 찾고(조건 여러 개 겹치기), 카드를 펼쳐 깊이 본다. 값은 계산 저장소 산출 그대로(화면은 거르기 · 정렬만)
+const I = {"lang": "en", "ui": {"title": "Battle Archive", "doc_title": "Battle Archive · RORR", "subtitle": "2026 all leagues · {games} games · {fights} fights · {kills} kills", "note": "Event classification {spec} (first-pass thresholds) · Prototype", "back": "← Back to results", "search_ph": "Team · player · champion · event (e.g. GEN Chovy Akali)", "sort_recent": "Newest", "sort_impact": "Biggest win-prob swing", "sort_kills": "Most kills", "results": "{n} fights", "more": "Show more", "reset": "Clear filters", "filters": "Filters", "filters_toggle": "Filters {n}", "g_type": "Fight type", "g_lane": "Gank lane", "g_matchup": "Players", "g_objective": "Objective", "g_highlight": "Highlights", "g_meaning": "Led to", "g_phase": "Phase", "g_league": "League", "type_solo": "Solo kill", "type_gank": "Gank", "type_dive": "Dive", "type_defense": "Turret defense", "type_duel": "1v1", "type_small": "Small fight", "type_skirmish": "Skirmish", "type_teamfight": "Teamfight", "type_objective_only": "Uncontested objective", "lane_top": "Top", "lane_mid": "Mid", "lane_bot": "Bot", "gank_lane": "{lane} gank", "obj_dragon": "Dragon (any)", "obj_turret": "Turret (any)", "obj_steal": "Steal", "tag_decisive": "Decisive", "tag_shutdown": "Shutdown", "tag_steal": "Steal", "tag_contested": "Contested", "tag_solo": "Solo kill", "vs": "{a} vs {b}", "game_n": "Game {n}", "sum_win": "{team} won · kills {a} : {b}", "sum_trade": "Trade · kills {a} : {b}", "sum_obj": "Objective taken without a fight", "sum_then": "Led to {gains}", "wp": "WP {v}", "wp_title": "Winner's win-probability change (5s before → 10s after)", "kills_head": "Kills", "objs_head": "Objectives", "players_head": "Players who fought", "replay": "Watch replay ▶", "replay_none": "Replay opens after the publishing decision", "empty": "No fights match these filters", "execute": "Executed", "loading": "Loading…", "pp_suffix": "pp"}, "number_locale": "en-US", "data": "../data/", "langs": [["ko", "한국어", ""], ["en", "English", "en/"]], "up": "../"};
+const tr = (k, v = {}) => (I.ui[k] ?? k).replace(/\{(\w+)\}/g, (m, n) => v[n] ?? m);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const num = v => Number(v).toLocaleString(I.number_locale);
+const mmss = s => String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+const tc = t => t === 100 ? "b" : "r";
+document.documentElement.lang = I.lang; document.title = tr("doc_title");
+$("back").textContent = tr("back"); $("back").href = I.up + "../../";
+$("langs").innerHTML = I.langs.map(([l, n, p]) => `<a class="${l === I.lang ? "on" : ""}" href="${I.up}${p}">${n}</a>`).join("");
+$("title").textContent = tr("title"); $("q").placeholder = tr("search_ph"); $("reset").textContent = tr("reset"); $("loading").textContent = tr("loading");
+$("sort").innerHTML = ["recent", "impact", "kills"].map(k => `<option value="${k}">${tr("sort_" + k)}</option>`).join("");
+
+let M, G, S, K = null, L;
+const F = { type: new Set(), lane: new Set(), matchup: new Set(), objective: new Set(), highlight: new Set(), meaning: new Set(), phase: new Set(), league: new Set() };
+const ST = { q: "", sort: "recent", shown: 40, open: null };
+// 조건 묶음 접기: 처음엔 유형 · 오브젝트 · 하이라이트만 펼친다 (겉은 단순하게)
+const OPEN = new Set(["type", "lane", "objective", "highlight"]);
+
+// ---------- 분류: 장면 → 조건 값 ----------
+const TYPE_ORDER = ["solo", "gank", "dive", "defense", "duel", "small", "skirmish", "teamfight", "objective_only"];
+function types(s) {   // 한 장면이 여러 유형에 들 수 있다 (예: 갱이면서 다이브)
+  if (s.kind !== "fight") return ["objective_only"];
+  const t = [];
+  if (s.tags.includes("solo")) t.push("solo");
+  if (s.gank.length) t.push("gank");
+  if (s.tower === "dive") t.push("dive");
+  if (s.tower === "defense") t.push("defense");
+  if (s.size !== "solo") t.push(s.size);
+  return t;
+}
+function mainType(s) { return types(s)[0]; }
+const matchup = s => `${Math.max(s.nb, s.nr)}v${Math.min(s.nb, s.nr)}`;
+const OBJ_ORDER = ["baron", "elder", "dragon", "dragon_fire", "dragon_water", "dragon_earth", "dragon_air", "dragon_hextech", "dragon_chemtech", "riftHerald", "VoidGrub", "turret", "inhibitor", "nexus", "steal"];
+function objs(s) {
+  const o = new Set();
+  for (const [code, , steal] of s.obj) {
+    o.add(code);
+    if (code.startsWith("dragon_")) o.add("dragon");
+    if (code.startsWith("turret_")) o.add("turret");
+    if (steal) o.add("steal");
+  }
+  return o;
+}
+const HL_ORDER = ["decisive", "solo", "firstBlood", "multi2", "multi3", "multi4", "multi5", "ace", "shutdown", "steal", "contested"];
+
+// ---------- 표시 이름 ----------
+const LB = () => M.labels[I.lang];
+function objName(c) {
+  const lb = LB();
+  if (c === "dragon") return tr("obj_dragon");
+  if (c === "turret") return tr("obj_turret");
+  if (c === "steal") return tr("obj_steal");
+  if (c.startsWith("dragon_")) return `${lb.drake[c.slice(7)] || c} ${lb.target.dragon}`;
+  return lb.target[c] || c;
+}
+function hlName(t) { return LB().special[t] || tr("tag_" + t); }
+function typeName(s) {
+  const t = mainType(s);
+  if (t === "gank") return tr("gank_lane", { lane: s.gank.map(l => tr("lane_" + l)).join("·") });
+  return tr("type_" + t);
+}
+const champ = raw => M.champions[raw] || { icon: "", ko: raw, en: raw };
+const champName = raw => champ(raw)[I.lang] || raw;
+function pImg(g, pid, cls = "") {
+  const p = g.players[pid - 1]; if (!p) return "";
+  return `<img class="ci ${tc(p[3])} ${cls}" src="${champ(p[1]).icon}" title="${esc(p[0])} · ${esc(champName(p[1]))}" loading="lazy">`;
+}
+const pName = (g, pid) => (g.players[pid - 1]?.[0] || "").replace(/^\S+\s/, "");
+
+// ---------- 거르기 ----------
+function matchText(s, g, terms) {
+  if (!terms.length) return true;
+  const hay = s._hay || (s._hay = [g.blue, g.red, g.tournament, g.stage, ...s.inv.flatMap(pid => { const p = g.players[pid - 1]; return p ? [p[0], champ(p[1]).ko, champ(p[1]).en, p[1]] : []; })].join(" ").toLowerCase());
+  return terms.every(t => hay.includes(t));
+}
+const GROUPS = {
+  type: s => types(s), lane: s => s.gank, matchup: s => s.kind === "fight" ? [matchup(s)] : [], objective: s => [...objs(s)],
+  highlight: s => s.tags, meaning: s => s.meaning && s.meaning !== "none" ? [s.meaning] : [], phase: s => [s.phase], league: s => [G[s.game].league],
+};
+function passes(s, skip) {
+  if (skip !== "type" && !F.type.size && s.kind !== "fight") return false;   // 유형을 안 고르면 싸움이 있는 전투만
+  for (const [k, set] of Object.entries(F)) {
+    if (k === skip || !set.size) continue;
+    const v = GROUPS[k](s);
+    if (!v.some(x => set.has(x))) return false;
+  }
+  return true;
+}
+function filtered(skip) {
+  const terms = ST.q.toLowerCase().split(/\s+/).filter(Boolean);
+  return S.filter(s => passes(s, skip) && matchText(s, G[s.game], terms));
+}
+
+// ---------- 조건 패널 ----------
+function groupValues(k, base) {
+  const c = new Map();
+  for (const s of base) for (const v of new Set(GROUPS[k](s))) c.set(v, (c.get(v) || 0) + 1);
+  return c;
+}
+function drawFilters() {
+  const defs = [
+    ["type", TYPE_ORDER, v => tr("type_" + v)],
+    ["lane", ["top", "mid", "bot"], v => tr("lane_" + v)],
+    ["matchup", null, v => v.replace("v", " v ")],
+    ["objective", OBJ_ORDER, objName],
+    ["highlight", HL_ORDER, hlName],
+    ["meaning", null, v => LB().meaning[v] || v],
+    ["phase", ["early", "mid", "late"], v => LB().phase[v] || v],
+    ["league", M.leagues.map(l => l[0]), v => M.leagues.find(l => l[0] === v)?.[1] || v],
+  ];
+  $("filters").innerHTML = `<div class="fhead"><b>${tr("filters")}</b></div>` + defs.map(([k, order, name]) => {
+    const c = groupValues(k, filtered(k));
+    let vals = order ? order.filter(v => c.has(v) || F[k].has(v)) : [...c.keys()].sort((a, b) => c.get(b) - c.get(a));
+    if (k === "matchup") vals = vals.slice(0, 14);
+    if (k === "lane" && !F.type.has("gank") && !F.lane.size) return "";
+    return `<div class="fgroup ${OPEN.has(k) ? "" : "closed"}"><h3 data-fold="${k}">${tr("g_" + k)}${F[k].size ? `<span class="sel">${F[k].size}</span>` : ""}</h3><div class="chips">${vals.map(v =>
+      `<button class="chip ${F[k].has(v) ? "on" : ""} ${c.get(v) ? "" : "zero"}" data-g="${k}" data-v="${esc(v)}">${esc(name(v))}<span class="n">${num(c.get(v) || 0)}</span></button>`).join("")}</div></div>`;
+  }).join("");
+  const n = Object.values(F).reduce((a, s) => a + s.size, 0);
+  $("ftoggle").textContent = tr("filters_toggle", { n });
+}
+$("filters").addEventListener("click", e => {
+  const f = e.target.closest("[data-fold]");
+  if (f) { OPEN.has(f.dataset.fold) ? OPEN.delete(f.dataset.fold) : OPEN.add(f.dataset.fold); drawFilters(); return; }
+  const b = e.target.closest("[data-g]"); if (!b) return;
+  const set = F[b.dataset.g], v = b.dataset.v;
+  set.has(v) ? set.delete(v) : set.add(v);
+  if (b.dataset.g === "type" && !F.type.has("gank")) F.lane.clear();
+  ST.shown = 40; ST.open = null; render();
+});
+
+// ---------- 결과 ----------
+function sorted(list) {
+  const key = { recent: s => -(G[s.game].i * 1e5 + s.t0), impact: s => -Math.abs(s.wpd ?? 0), kills: s => -(s.kb + s.kr) }[ST.sort];
+  return list.map(s => [key(s), s]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+}
+function cardHtml(s) {
+  const g = G[s.game], o = objs(s), main = [...o].filter(c => !["dragon", "turret", "steal"].includes(c) && !c.startsWith("turret_"));
+  const objPills = [...main.slice(0, 2).map(objName), ...(o.has("turret") && !main.length ? [tr("obj_turret")] : [])];
+  const hl = HL_ORDER.filter(t => s.tags.includes(t) && !["solo", "contested"].includes(t)).slice(0, 2);   // 카드엔 두 개만 (경합은 조건에서만)
+  const inv = tm => s.inv.filter(pid => g.players[pid - 1]?.[3] === tm).map(pid => pImg(g, pid, "sm")).join("");
+  const wpw = s.wpd == null || !s.winner ? null : (s.winner === 100 ? s.wpd : -s.wpd) / 10;
+  const team = tm => tm === 100 ? g.blue : g.red;
+  return `<div class="card ${ST.open === s.key ? "open" : ""}" data-k="${s.key}">
+    <div class="row">
+      <div>
+        <div class="t1"><span class="type">${esc(typeName(s))}</span>${s.kind === "fight" && s.size !== "solo" ? `<span class="mu">${s.nb} vs ${s.nr}</span>` : ""}
+          ${objPills.map(p => `<span class="pill obj">${esc(p)}</span>`).join("")}${hl.map(t => `<span class="pill ${t === "decisive" ? "hot" : ""}">${esc(hlName(t))}</span>`).join("")}</div>
+        <div class="t2"><b class="${s.winner === 100 ? "b" : ""}">${esc(g.blue)}</b> vs <b class="${s.winner === 200 ? "r" : ""}">${esc(g.red)}</b> · ${esc(M.leagues.find(l => l[0] === g.league)?.[1] || g.league)} ${esc(g.stage)} · ${esc(tr("game_n", { n: g.game_n }))} · ${g.date} · <b>${mmss(s.t0)}</b></div>
+        <div class="t3">${inv(100)}${s.kind === "fight" ? `<span class="v">vs</span>` : ""}${inv(200)}</div>
+      </div>
+      <div class="side">
+        ${s.kind === "fight" ? `<div class="score"><span class="b">${s.kb}</span><span class="c">:</span><span class="r">${s.kr}</span></div>` : `<div class="mu">${esc(s.winner ? team(s.winner) : "")}</div>`}
+        ${wpw != null ? `<span class="wpd" style="color:${s.winner === 100 ? "var(--blue)" : "var(--red)"}" title="${esc(tr("wp_title"))}">${tr("wp", { v: (wpw >= 0 ? "+" : "−") + Math.abs(wpw).toFixed(1) + tr("pp_suffix") })}</span>` : ""}
+      </div>
+    </div>
+    <div class="more">${ST.open === s.key ? detailHtml(s) : ""}</div>
+  </div>`;
+}
+function detailHtml(s) {
+  const g = G[s.game], lb = LB(), team = tm => tm === 100 ? g.blue : g.red;
+  const ks = K ? (K[`${s.game}-${s.id}`] || []) : null;
+  let sum = s.kind === "fight"
+    ? (s.winner ? tr(s.trade ? "sum_trade" : "sum_win", { team: `<b style="color:${s.winner === 100 ? "var(--blue)" : "var(--red)"}">${esc(team(s.winner))}</b>`, a: Math.max(s.kb, s.kr), b: Math.min(s.kb, s.kr) })
+                : tr("sum_trade", { a: s.kb, b: s.kr }))
+    : tr("sum_obj");
+  if (s.meaning && s.meaning !== "none") sum += ` · ${tr("sum_then", { gains: `<b>${esc(lb.meaning[s.meaning] || s.meaning)}</b>` })}`;
+  const kills = ks === null ? `<div class="mu">${tr("loading")}</div>` : ks.map(([t, killer, victim, ast, tags]) => `<div class="krow"><span class="t">${mmss(t)}</span>
+      ${killer ? pImg(g, killer) : `<span class="pill">${tr("execute")}</span>`}<span class="arrow">▶</span>${pImg(g, victim, "dead")}
+      <span><b>${esc(killer ? pName(g, killer) : tr("execute"))}</b> → ${esc(pName(g, victim))} <span class="as">${ast.map(a => pImg(g, a, "sm")).join("")}</span>
+      <span class="tags">${tags.map(x => `<span class="pill ${["multi3", "multi4", "multi5", "ace"].includes(x) ? "hot" : ""}">${esc(hlName(x))}</span>`).join("")}</span></span></div>`).join("");
+  const objsHtml = s.obj.map(([c, tm, st]) => `<div class="orow"><b style="color:${tm === 100 ? "var(--blue)" : "var(--red)"}">${esc(team(tm))}</b> ${esc(objName(c))}${st ? ` · <b>${tr("obj_steal")}</b>` : ""}</div>`).join("");
+  const replay = g.replay
+    ? `<a class="btn" href="${I.up}${g.replay}${I.lang === "ko" ? "" : I.lang + "/"}#scene=${s.id}">${tr("replay")}</a>`
+    : `<span class="btn off">${tr("replay_none")}</span>`;
+  return `<div class="sum">${sum}</div>
+    ${s.kind === "fight" ? `<div class="sec">${tr("kills_head")}</div>${kills}` : ""}
+    ${s.obj.length ? `<div class="sec">${tr("objs_head")}</div>${objsHtml}` : ""}
+    <div class="actions">${replay}</div>`;
+}
+function render() {
+  drawFilters();
+  const list = sorted(filtered(null));
+  $("count").textContent = tr("results", { n: num(list.length) });
+  $("active").innerHTML = Object.entries(F).flatMap(([k, set]) => [...set].map(v => `<button class="chip" data-g="${k}" data-v="${esc(v)}">${esc($("filters").querySelector(`[data-g="${k}"][data-v="${CSS.escape(v)}"]`)?.firstChild?.textContent || v)} ✕</button>`)).join("");
+  $("list").innerHTML = list.length ? list.slice(0, ST.shown).map(cardHtml).join("") + (list.length > ST.shown ? `<button class="morebtn" id="morebtn">${tr("more")} (${num(list.length - ST.shown)})</button>` : "")
+    : `<div class="empty">${tr("empty")}</div>`;
+}
+$("active").addEventListener("click", e => { const b = e.target.closest("[data-g]"); if (!b) return; F[b.dataset.g].delete(b.dataset.v); render(); });
+$("list").addEventListener("click", async e => {
+  if (e.target.id === "morebtn") { ST.shown += 40; render(); return; }
+  if (e.target.closest("a")) return;
+  const c = e.target.closest(".card"); if (!c || !e.target.closest(".row")) return;
+  ST.open = ST.open === c.dataset.k ? null : c.dataset.k; render();
+  if (ST.open && !K) { K = await (await fetch(I.data + "kills.json")).json(); render(); }
+});
+let qTimer;
+$("q").addEventListener("input", e => { clearTimeout(qTimer); qTimer = setTimeout(() => { ST.q = e.target.value; ST.shown = 40; render(); }, 150); });
+$("sort").addEventListener("change", e => { ST.sort = e.target.value; render(); });
+$("reset").addEventListener("click", () => { Object.values(F).forEach(s => s.clear()); ST.q = ""; $("q").value = ""; render(); });
+$("ftoggle").addEventListener("click", () => $("filters").classList.toggle("open"));
+
+// ---------- 시작 ----------
+(async () => {
+  const [m, g, s] = await Promise.all(["meta", "games", "scenes"].map(n => fetch(I.data + n + ".json").then(r => r.json())));
+  M = m;
+  G = g.map((r, i) => { const o = Object.fromEntries(m.game_fields.map((f, j) => [f, r[j]])); o.i = i; return o; });
+  S = s.map(r => { const o = Object.fromEntries(m.fields.map((f, j) => [f, r[j]])); o.key = `${o.game}-${o.id}`; return o; });
+  $("subtitle").textContent = tr("subtitle", { games: num(m.counts.games), fights: num(m.counts.fights), kills: num(m.counts.kills) });
+  $("foot").textContent = tr("note", { spec: m.spec_version });
+  render();
+})();
+</script>
+</body>
+</html>
