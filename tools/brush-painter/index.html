@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>수풀 그리기</title>
+<meta name="robots" content="noindex">
+<style>
+:root { --bg: #0d1117; --panel: #161b22; --panel2: #1c232d; --line: #2a333f; --text: #e6edf3; --muted: #8b98a8; --accent: #c7a76c; --green: #4fbf3a; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 13px/1.45 "Pretendard", "Apple SD Gothic Neo", system-ui, sans-serif; }
+body { display: flex; flex-direction: column; }
+header { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--panel); flex-wrap: wrap; }
+header h1 { font-size: 15px; margin: 0 8px 0 0; }
+.grp { display: flex; align-items: center; gap: 4px; padding-right: 10px; border-right: 1px solid var(--line); }
+.grp:last-child { border-right: 0; }
+button, label.btn { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; cursor: pointer; font: inherit; white-space: nowrap; }
+button.on { border-color: var(--accent); color: var(--accent); }
+button.primary { background: var(--accent); color: #111; border-color: transparent; font-weight: 700; }
+button:disabled { opacity: .4; cursor: default; }
+input[type=range] { accent-color: var(--accent); width: 110px; }
+.muted { color: var(--muted); font-size: 12px; }
+main { flex: 1; position: relative; overflow: hidden; background: #05080c; }
+canvas#view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: none; }
+#status { position: absolute; left: 10px; bottom: 8px; background: rgba(13,17,23,.85); border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px; font-size: 12px; color: var(--muted); pointer-events: none; }
+#help { position: absolute; right: 10px; bottom: 8px; max-width: 420px; background: rgba(13,17,23,.9); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 12px; color: var(--muted); }
+#help b { color: var(--text); }
+#help[hidden] { display: none; }
+#loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>수풀 그리기</h1>
+  <div class="grp">
+    <button id="t-paint" class="on" title="B">🖌 붓</button>
+    <button id="t-erase" title="E">⌫ 지우개</button>
+  </div>
+  <div class="grp">
+    <span class="muted">크기</span><input type="range" id="size" min="3" max="160" value="28"><span id="size-v" class="muted">28</span>
+  </div>
+  <div class="grp">
+    <button id="undo" title="Cmd/Ctrl + Z" disabled>↶ 되돌리기</button>
+    <button id="redo" title="Cmd/Ctrl + Shift + Z" disabled>↷ 다시</button>
+  </div>
+  <div class="grp">
+    <button id="clip" class="on" title="벽(검정) 위에는 칠해지지 않게">벽 위 막기</button>
+    <button id="nums" class="on" title="N">수풀 번호</button>
+    <span class="muted">수풀 진하기</span><input type="range" id="alpha" min="10" max="100" value="65">
+  </div>
+  <div class="grp">
+    <button id="fit" title="F">전체 보기</button>
+    <button id="reset" title="처음 수풀(자동으로 그린 것)로">처음 상태로</button>
+    <button id="clear">모두 지우기</button>
+    <label class="btn" title="저장했던 수풀 PNG를 이어서 그리기">불러오기<input type="file" id="load" accept="image/png" hidden></label>
+  </div>
+  <div class="grp">
+    <button id="save" class="primary">💾 저장 (PNG)</button>
+    <button id="helpbtn">도움말</button>
+  </div>
+</header>
+<main>
+  <canvas id="view"></canvas>
+  <div id="loading">불러오는 중…</div>
+  <div id="status"></div>
+  <div id="help">
+    <b>칠하기</b> 왼쪽 버튼으로 끌기 · <b>지우기</b> 지우개(E) 또는 Alt + 끌기<br>
+    <b>확대 · 축소</b> 마우스 휠 · <b>이동</b> 스페이스 + 끌기, 또는 오른쪽 · 가운데 버튼 끌기<br>
+    <b>붓 크기</b> [ ] · <b>붓</b> B · <b>지우개</b> E · <b>번호</b> N · <b>전체 보기</b> F · <b>되돌리기</b> Cmd/Ctrl + Z<br>
+    그린 것은 이 브라우저에 자동으로 임시 저장됩니다. 끝나면 <b>저장 (PNG)</b> — 흰색 = 수풀, 검정 = 아님, 2048 × 2048.
+    받은 파일을 프로젝트 <b>data</b> 폴더에 넣고 알려 주면 리플레이 미니맵에 반영합니다.
+  </div>
+</main>
+<script>
+// 수풀 그리기 도구 — 미니맵(수풀 없음) 위에 수풀 마스크(2048 × 2048)를 칠해 PNG로 내려받는다.
+// 좌표 · 크기는 리플레이 미니맵(map11_2048.png)과 같다. 파일: base.png · mask.png(처음 수풀) · labels.json(번호 자리) · meta.json
+const $ = id => document.getElementById(id);
+const view = $("view"), vctx = view.getContext("2d");
+const N = 2048, STORE = "rorr-brush-painter-v1", HIST_MAX = 60;
+const S = { tool: "paint", size: 28, alpha: .65, clip: true, nums: true, scale: 1, ox: 0, oy: 0, mouse: null, drawing: false, panning: false, space: false, last: null };
+let base, walk, mask, mctx, labels = [], meta;
+const hist = [], redoStack = [];
+
+function loadImg(src) { return new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; }); }
+function canvas(w = N, h = N) { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
+
+// 흰 = 수풀 그림 → 초록 칠 마스크(알파 = 수풀)
+function maskFromWhite(img) {
+  const c = canvas(), g = c.getContext("2d"); g.drawImage(img, 0, 0, N, N);
+  const d = g.getImageData(0, 0, N, N), p = d.data;
+  for (let i = 0; i < p.length; i += 4) { const a = p[i]; p[i] = 79; p[i + 1] = 191; p[i + 2] = 58; p[i + 3] = a; }
+  g.putImageData(d, 0, 0); return c;
+}
+// 벽(어두운 곳)이 아닌 곳 = 칠할 수 있는 곳
+function walkFromBase(img) {
+  const c = canvas(), g = c.getContext("2d"); g.drawImage(img, 0, 0, N, N);
+  const d = g.getImageData(0, 0, N, N), p = d.data;
+  for (let i = 0; i < p.length; i += 4) { const lum = (p[i] + p[i + 1] + p[i + 2]) / 3; p[i + 3] = lum >= meta.wall_lum ? 255 : 0; }
+  g.putImageData(d, 0, 0); return c;
+}
+
+// ---------- 화면 ----------
+function resize() { const r = view.getBoundingClientRect(), dpr = devicePixelRatio || 1; view.width = r.width * dpr; view.height = r.height * dpr; draw(); }
+function fit() { const r = view.getBoundingClientRect(); S.scale = Math.min(r.width, r.height) / N * .96; S.ox = (r.width - N * S.scale) / 2; S.oy = (r.height - N * S.scale) / 2; draw(); }
+const toMap = (cx, cy) => { const r = view.getBoundingClientRect(); return [(cx - r.left - S.ox) / S.scale, (cy - r.top - S.oy) / S.scale]; };
+function draw() {
+  if (!base) return;
+  const dpr = devicePixelRatio || 1;
+  vctx.setTransform(1, 0, 0, 1, 0, 0); vctx.clearRect(0, 0, view.width, view.height);
+  vctx.setTransform(dpr * S.scale, 0, 0, dpr * S.scale, dpr * S.ox, dpr * S.oy);
+  vctx.imageSmoothingEnabled = S.scale < 2;
+  vctx.drawImage(base, 0, 0, N, N);
+  vctx.globalAlpha = S.alpha; vctx.drawImage(mask, 0, 0); vctx.globalAlpha = 1;
+  if (S.nums) {
+    vctx.font = `800 ${Math.max(10, 10 / S.scale)}px Pretendard, system-ui`; vctx.textAlign = "center"; vctx.textBaseline = "middle";
+    const r = Math.max(9, 8.5 / S.scale);
+    for (const l of labels) {
+      const x = (l.x - meta.x0) / meta.upx, y = (meta.z1 - l.z) / meta.upx;
+      vctx.beginPath(); vctx.arc(x, y, r, 0, Math.PI * 2); vctx.fillStyle = "rgba(13,17,23,.7)"; vctx.fill();
+      vctx.lineWidth = Math.max(2, 2 / S.scale); vctx.strokeStyle = "#c7a76c"; vctx.stroke();
+      vctx.fillStyle = "#fff"; vctx.fillText(l.id, x, y + 1);
+    }
+  }
+  if (S.mouse && !S.panning && !S.space) {   // 붓 테두리
+    const [mx, my] = S.mouse;
+    vctx.beginPath(); vctx.arc(mx, my, S.size / 2, 0, Math.PI * 2);
+    vctx.lineWidth = 2 / S.scale; vctx.strokeStyle = S.tool === "paint" ? "#ffffff" : "#ff6b6b"; vctx.stroke();
+    vctx.setLineDash([4 / S.scale, 4 / S.scale]); vctx.strokeStyle = "#000"; vctx.stroke(); vctx.setLineDash([]);
+  }
+  status();
+}
+function status() {
+  let s = `${S.tool === "paint" ? "붓" : "지우개"} ${S.size}px · 확대 ${(S.scale * 100).toFixed(0)}%`;
+  if (S.mouse) { const [x, y] = S.mouse; if (x >= 0 && y >= 0 && x < N && y < N) s += ` · 게임 좌표 x ${Math.round(meta.x0 + x * meta.upx)}, z ${Math.round(meta.z1 - y * meta.upx)}`; }
+  $("status").textContent = s;
+}
+
+// ---------- 칠하기 ----------
+function dab(x0, y0, x1, y1) {
+  mctx.save();
+  mctx.globalCompositeOperation = S.tool === "paint" ? "source-over" : "destination-out";
+  mctx.strokeStyle = mctx.fillStyle = "rgb(79,191,58)"; mctx.lineWidth = S.size; mctx.lineCap = "round"; mctx.lineJoin = "round";
+  mctx.beginPath(); mctx.moveTo(x0, y0); mctx.lineTo(x1, y1); mctx.stroke();
+  mctx.beginPath(); mctx.arc(x1, y1, S.size / 2, 0, Math.PI * 2); mctx.fill();
+  mctx.restore();
+}
+function clipToWalk() { if (!S.clip) return; mctx.save(); mctx.globalCompositeOperation = "destination-in"; mctx.drawImage(walk, 0, 0); mctx.restore(); }
+
+// 되돌리기: 칠하기 전 상태를 PNG(작다)로 쌓는다
+function snapshot() { return new Promise(ok => mask.toBlob(ok, "image/png")); }
+async function pushHistory() { hist.push(await snapshot()); if (hist.length > HIST_MAX) hist.shift(); redoStack.length = 0; buttons(); }
+async function restore(blob) { const url = URL.createObjectURL(blob), im = await loadImg(url); URL.revokeObjectURL(url); mctx.clearRect(0, 0, N, N); mctx.drawImage(im, 0, 0); draw(); autosave(); }
+async function undo() { if (!hist.length) return; redoStack.push(await snapshot()); await restore(hist.pop()); buttons(); }
+async function redo() { if (!redoStack.length) return; hist.push(await snapshot()); await restore(redoStack.pop()); buttons(); }
+function buttons() { $("undo").disabled = !hist.length; $("redo").disabled = !redoStack.length; }
+
+// 브라우저 임시 저장 (막혀 있어도 동작은 한다)
+let saveTimer = null;
+function autosave() { clearTimeout(saveTimer); saveTimer = setTimeout(() => { try { localStorage.setItem(STORE, mask.toDataURL("image/png")); } catch (e) {} }, 400); }
+
+// ---------- 입력 ----------
+view.addEventListener("contextmenu", e => e.preventDefault());
+view.addEventListener("pointerdown", async e => {
+  view.setPointerCapture(e.pointerId);
+  const p = toMap(e.clientX, e.clientY);
+  if (S.space || e.button === 1 || e.button === 2) { S.panning = { x: e.clientX, y: e.clientY, ox: S.ox, oy: S.oy }; draw(); return; }
+  if (e.button !== 0) return;
+  S.prevTool = S.tool; if (e.altKey) S.tool = "erase";
+  await pushHistory();
+  S.drawing = true; S.last = p; dab(p[0], p[1], p[0], p[1]); draw();
+});
+view.addEventListener("pointermove", e => {
+  S.mouse = toMap(e.clientX, e.clientY);
+  if (S.panning) { S.ox = S.panning.ox + e.clientX - S.panning.x; S.oy = S.panning.oy + e.clientY - S.panning.y; }
+  else if (S.drawing) { const p = S.mouse; dab(S.last[0], S.last[1], p[0], p[1]); S.last = p; }
+  draw();
+});
+function endStroke() {
+  if (S.drawing) { clipToWalk(); autosave(); if (S.prevTool) S.tool = S.prevTool; S.prevTool = null; }
+  S.drawing = false; S.panning = false; draw();
+}
+view.addEventListener("pointerup", endStroke);
+view.addEventListener("pointercancel", endStroke);
+view.addEventListener("pointerleave", () => { S.mouse = null; draw(); });
+view.addEventListener("wheel", e => {
+  e.preventDefault();
+  const r = view.getBoundingClientRect(), cx = e.clientX - r.left, cy = e.clientY - r.top;
+  let dy = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1) * (e.ctrlKey ? 8 : 1);
+  dy = Math.max(-150, Math.min(150, dy));
+  const ns = Math.min(12, Math.max(.15, S.scale * Math.exp(-dy * .0015)));
+  S.ox = cx - (cx - S.ox) * ns / S.scale; S.oy = cy - (cy - S.oy) * ns / S.scale; S.scale = ns;
+  S.mouse = toMap(e.clientX, e.clientY); draw();
+}, { passive: false });
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") return;
+  if (e.code === "Space") { S.space = true; view.style.cursor = "grab"; e.preventDefault(); draw(); }
+  if ((e.metaKey || e.ctrlKey) && e.code === "KeyZ") { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if (e.metaKey || e.ctrlKey) return;
+  if (e.code === "KeyB") setTool("paint");
+  if (e.code === "KeyE") setTool("erase");
+  if (e.code === "KeyN") $("nums").click();
+  if (e.code === "KeyF") fit();
+  if (e.code === "BracketLeft") setSize(S.size - (S.size > 20 ? 4 : 1));
+  if (e.code === "BracketRight") setSize(S.size + (S.size >= 20 ? 4 : 1));
+});
+document.addEventListener("keyup", e => { if (e.code === "Space") { S.space = false; view.style.cursor = "none"; draw(); } });
+
+function setTool(t) { S.tool = t; $("t-paint").classList.toggle("on", t === "paint"); $("t-erase").classList.toggle("on", t === "erase"); draw(); }
+function setSize(v) { S.size = Math.max(3, Math.min(160, Math.round(v))); $("size").value = S.size; $("size-v").textContent = S.size; draw(); }
+$("t-paint").onclick = () => setTool("paint");
+$("t-erase").onclick = () => setTool("erase");
+$("size").oninput = e => setSize(+e.target.value);
+$("alpha").oninput = e => { S.alpha = e.target.value / 100; draw(); };
+$("clip").onclick = e => { S.clip = !S.clip; e.target.classList.toggle("on", S.clip); };
+$("nums").onclick = e => { S.nums = !S.nums; e.target.classList.toggle("on", S.nums); draw(); };
+$("fit").onclick = fit;
+$("undo").onclick = undo; $("redo").onclick = redo;
+$("helpbtn").onclick = () => { $("help").hidden = !$("help").hidden; };
+$("reset").onclick = async () => { if (!confirm("처음 수풀(자동으로 그린 것)로 되돌릴까요? 되돌리기로 다시 가져올 수 있습니다.")) return; await pushHistory(); const im = await loadImg("mask.png?v=" + meta.version); mctx.clearRect(0, 0, N, N); mctx.drawImage(maskFromWhite(im), 0, 0); draw(); autosave(); };
+$("clear").onclick = async () => { if (!confirm("수풀을 모두 지울까요? 되돌리기로 다시 가져올 수 있습니다.")) return; await pushHistory(); mctx.clearRect(0, 0, N, N); draw(); autosave(); };
+$("load").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const url = URL.createObjectURL(f), im = await loadImg(url); URL.revokeObjectURL(url);
+  if (im.naturalWidth !== N || im.naturalHeight !== N) { alert(`2048 × 2048 PNG만 불러올 수 있습니다 (이 파일 ${im.naturalWidth} × ${im.naturalHeight}).`); return; }
+  await pushHistory(); mctx.clearRect(0, 0, N, N); mctx.drawImage(maskFromWhite(im), 0, 0); draw(); autosave(); e.target.value = "";
+};
+// 저장: 흰 = 수풀, 검정 = 아님
+$("save").onclick = () => {
+  const out = canvas(), g = out.getContext("2d"), tmp = canvas(), t = tmp.getContext("2d");
+  t.drawImage(mask, 0, 0); t.globalCompositeOperation = "source-in"; t.fillStyle = "#fff"; t.fillRect(0, 0, N, N);
+  g.fillStyle = "#000"; g.fillRect(0, 0, N, N); g.drawImage(tmp, 0, 0);
+  out.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "brush_mask.png"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }, "image/png");
+};
+window.addEventListener("resize", resize);
+
+// ---------- 시작 ----------
+(async () => {
+  meta = await (await fetch("meta.json")).json();
+  labels = await (await fetch("labels.json?v=" + meta.version)).json();
+  base = await loadImg("base.png?v=" + meta.version);
+  walk = walkFromBase(base);
+  mask = canvas(); mctx = mask.getContext("2d");
+  let saved = null; try { saved = localStorage.getItem(STORE); } catch (e) {}
+  if (saved && confirm("이 브라우저에 그리던 수풀이 있습니다. 이어서 그릴까요? (취소 = 처음 수풀로 시작)")) mctx.drawImage(await loadImg(saved), 0, 0);
+  else mctx.drawImage(maskFromWhite(await loadImg("mask.png?v=" + meta.version)), 0, 0);
+  $("loading").remove(); resize(); fit();
+})();
+</script>
+</body>
+</html>
